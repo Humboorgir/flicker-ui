@@ -10,6 +10,7 @@ type RequireAtLeastOne<T> = {
 export type Config = RequireAtLeastOne<{
   componentsFolderPath: string;
   hooksFolderPath: string;
+  utilsFolderPath: string;
   preferredPackageManager: "npm" | "bun" | "yarn" | "pnpm";
 }>;
 

@@ -28,18 +28,18 @@ export default async function askForHooksFolderPath() {
       message: loggerMessage.alert("Detected 'hooks' folder in src. Set as default?"),
     });
 
-    const componentsFolderPath = `./src/hooks`;
+    const hooksFolderPath = `./src/hooks`;
     if (confirm) {
-      saveConfig({ componentsFolderPath });
+      saveConfig({ hooksFolderPath });
       return;
     }
   }
 
   // ask for hooks folder, then validate and save it.
   // if invalid, repeat the function
-  await getAndGetHooksFolder();
+  await getAndSaveHooksFolder();
 
-  async function getAndGetHooksFolder() {
+  async function getAndSaveHooksFolder() {
     const placeholder = doesUserUseSrcDirectory ? "./src/hooks" : "./hooks";
     const { value } = await prompts({
       type: "text",
@@ -53,7 +53,7 @@ export default async function askForHooksFolderPath() {
     } catch (e) {
       logger.error(`Couldn't find a folder at ${value}, try again!`);
       // ask again
-      return getAndGetHooksFolder();
+      return getAndSaveHooksFolder();
     }
 
     saveConfig({ hooksFolderPath: value });
