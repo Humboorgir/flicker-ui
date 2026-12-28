@@ -13,7 +13,8 @@
   "files": [
     "dist",
     "components",
-    "hooks"
+    "hooks",
+    "utils"
   ],
   "dependencies": {
     "@jest/globals": "^29.7.0",
@@ -31,13 +32,16 @@
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
     "@types/prompts": "^2.4.9",
+    "clsx": "^2.1.1",
     "jest": "^29.7.0",
+    "tailwind-merge": "^3.7.3",
     "tsup": "^8.0.1",
     "typescript": "^5.3.3"
   },
   "scripts": {
     "build": "tsup src/index.ts --format cjs,esm --dts",
-    "lint": "tsc"
+    "lint": "tsc",
+    "test": "bun test src/tests"
   },
   "repository": {
     "type": "git",

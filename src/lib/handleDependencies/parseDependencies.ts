@@ -1,59 +1,62 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
-import getDirname from "../getDirname";
+import findRegistryItem from "../findRegistryItem";
+import type { RegistryItemType } from "../findRegistryItem";
 import parseCodeDependencies from "./parseCodeDependencies";
+import type { CodeDependencies } from "./parseCodeDependencies";
 
-// uses 'parseDependencies' to get every dependency used in a component (which can have multiple files).
-export default function parseDependencies(componentName: string, type: "component" | "hook") {
-  const __dirname = getDirname();
+const sourceExtensions = new Set([".ts", ".tsx", ".js", ".jsx"]);
 
-  let sourceFolder;
-  if (type == "hook") sourceFolder = "hooks";
-  else sourceFolder = "components";
+export default function parseDependencies(name: string, type: RegistryItemType): CodeDependencies {
+  const item = findRegistryItem(type, name);
+  if (!item) return noDependencies();
 
-  const source = path.join(__dirname, "..", sourceFolder, componentName);
-  const stats = statSync(source);
+  return listSourceFiles(item.sourcePath)
+    .map((file) => parseCodeDependencies(readFileSync(file, "utf-8")))
+    .reduce(mergeDependencies, noDependencies());
+}
 
-  if (stats.isFile()) {
-    const code = readFileSync(source, { encoding: "utf-8" });
-    return parseCodeDependencies(code);
+function listSourceFiles(sourcePath: string): string[] {
+  if (statSync(sourcePath).isFile()) return isSourceFile(sourcePath) ? [sourcePath] : [];
+
+  const files: string[] = [];
+
+  for (const entry of readdirSync(sourcePath, { withFileTypes: true })) {
+    const entryPath = path.join(sourcePath, entry.name);
+
+    if (entry.isDirectory()) {
+      files.push(...listSourceFiles(entryPath));
+      continue;
+    }
+
+    if (entry.isFile() && isSourceFile(entryPath)) files.push(entryPath);
   }
 
-  const componentDirectories = readdirSync(source);
+  return files;
+}
 
-  type Dependencies = {
-    npmDependencies: Set<string>;
-    hookDependencies: Set<string>;
-    utilDependencies: Set<string>;
-    componentDependencies: Set<string>;
-  };
+function isSourceFile(filePath: string) {
+  return sourceExtensions.has(path.extname(filePath));
+}
 
-  //   Using sets because they automatically handle de-duplication
-  const totalDependencies: Dependencies = {
-    npmDependencies: new Set(),
-    hookDependencies: new Set(),
-    utilDependencies: new Set(),
-    componentDependencies: new Set(),
-  };
-
-  componentDirectories.forEach((componentDir) => {
-    const componentPath = `${source}/${componentDir}`;
-    const code = readFileSync(componentPath, { encoding: "utf-8" });
-
-    const dependencies = parseCodeDependencies(code);
-
-    const dependencyTypes = Object.keys(dependencies) as (keyof typeof totalDependencies)[];
-    dependencyTypes.forEach((dependencyType) => {
-      dependencies[dependencyType].forEach((dependency) => totalDependencies[dependencyType].add(dependency));
-    });
-  });
-
-  // De-duplicate dependencies
-
+function noDependencies(): CodeDependencies {
   return {
-    npmDependencies: Array.from(totalDependencies.npmDependencies),
-    hookDependencies: Array.from(totalDependencies.hookDependencies),
-    utilDependencies: Array.from(totalDependencies.utilDependencies),
-    componentDependencies: Array.from(totalDependencies.componentDependencies),
+    npmDependencies: [],
+    hookDependencies: [],
+    utilDependencies: [],
+    componentDependencies: [],
   };
+}
+
+function mergeDependencies(total: CodeDependencies, next: CodeDependencies): CodeDependencies {
+  return {
+    npmDependencies: mergeNames(total.npmDependencies, next.npmDependencies),
+    hookDependencies: mergeNames(total.hookDependencies, next.hookDependencies),
+    utilDependencies: mergeNames(total.utilDependencies, next.utilDependencies),
+    componentDependencies: mergeNames(total.componentDependencies, next.componentDependencies),
+  };
+}
+
+function mergeNames(first: string[], second: string[]) {
+  return [...new Set([...first, ...second])];
 }

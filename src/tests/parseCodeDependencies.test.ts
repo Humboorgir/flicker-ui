@@ -117,6 +117,36 @@ test("should handle different file extensions", () => {
   expect(result.componentDependencies).toEqual(["button"]);
 });
 
+test("should read imports that span multiple lines", () => {
+  const code = `
+    import {
+      useClickOutside
+    } from "@/hooks/useClickOutside";
+    import {
+      Button
+    } from "@/components/ui/button";
+  `;
+
+  const result = parseCodeDependencies(code);
+  expect(result.hookDependencies).toEqual(["useClickOutside"]);
+  expect(result.componentDependencies).toEqual(["button"]);
+});
+
+test("should read dependencies re-exported from another module", () => {
+  const code = `
+    export { default, buttonVariants } from "./button";
+    export { Dialog } from "@radix-ui/react-dialog";
+  `;
+
+  const result = parseCodeDependencies(code);
+  expect(result).toEqual({
+    npmDependencies: ["@radix-ui/react-dialog"],
+    hookDependencies: [],
+    utilDependencies: [],
+    componentDependencies: [],
+  });
+});
+
 test("should ignore non-component ui imports", () => {
   const code = `
     import { ThemeProvider } from '@/components/providers/theme';

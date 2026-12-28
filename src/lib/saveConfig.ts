@@ -15,8 +15,9 @@ export type Config = RequireAtLeastOne<{
 }>;
 
 function saveConfig(specifiedConfig: Config) {
-  const { componentsFolderPath, hooksFolderPath, preferredPackageManager } = specifiedConfig;
-  if (!componentsFolderPath && !preferredPackageManager && !hooksFolderPath) return;
+  const hasValueToSave = Object.values(specifiedConfig).some((value) => value);
+  // return; if an empty "specifiedConfig" is provided
+  if (!hasValueToSave) return;
 
   const userDirectories = readdirSync("./");
 

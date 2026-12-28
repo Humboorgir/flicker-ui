@@ -1,52 +1,32 @@
 import fs from "fs-extra";
 import path from "node:path";
 import chalk from "chalk";
+import logger from "../logger";
+import getConfig from "../getConfig";
+import findRegistryItem from "../findRegistryItem";
+import type { CopyResult } from "../../types";
 
-import logger from "../../lib/logger";
-import getConfig from "../../lib/getConfig";
-import handleDependencies from "../../lib/handleDependencies";
-import getDirname from "../../lib/getDirname";
+export default function addComponent(componentName: string): CopyResult {
+  const componentsFolderPath = getConfig()?.componentsFolderPath;
 
-export default async function addComponent(componentName: string) {
-  const __dirname = getDirname();
-  const packageFolder = fs.readdirSync(path.join(__dirname, ".."));
-  const { componentsFolderPath } = getConfig();
-
-  if (!componentsFolderPath)
-    return logger.error(
-      "Couldn't find components folder path in config file. \n Try re-running 'flicker-ui init'"
-    );
-
-  if (!packageFolder.includes("components")) {
-    logger.error(
-      "Couldn't find components folder in installation, perhaps flicker-ui wasn't properly installed?"
-    );
+  if (!componentsFolderPath) {
+    logger.error("Couldn't find components folder path in config file. \n Try re-running 'flicker-ui init'");
+    return { status: "failed" };
   }
 
-  const sourceFolder = fs.readdirSync(path.join(__dirname, "..", "components"));
-  const isValid = sourceFolder.includes(componentName.toLowerCase());
+  const component = findRegistryItem("component", componentName);
+  if (!component) {
+    logger.error("Invalid component name, to get a list of valid components use the 'components' command");
+    return { status: "failed" };
+  }
 
-  if (!isValid)
-    return logger.error(
-      "Invalid component name, to get a list of valid components use the 'components' command"
-    );
+  const target = path.join(componentsFolderPath, component.name);
+  if (fs.existsSync(target)) {
+    logger.alert(`Component ${chalk.underline(component.name)} already exists. Skipping copy.`);
+    return { status: "skipped", name: component.name };
+  }
 
-  const source = path.join(__dirname, "..", "components", componentName.toLowerCase());
-
-  // TODO: this might break if componentsFolder has an extra "/" at the end of it
-  // for instance: ./src/components/
-  // fix it!
-  const target = `${componentsFolderPath}/${componentName.toLowerCase()}`;
-
-  const componentAlreadyExists = fs.existsSync(target);
-  if (componentAlreadyExists)
-    return logger.error(
-      `Failed to copy components,\n component ${chalk.underline(
-        componentName
-      )} already exists in your project`
-    );
-
-  fs.copySync(source, target, { overwrite: false, errorOnExist: true });
-  await handleDependencies(componentName.toLowerCase(), "component");
-  logger.success(`Successfully installed the ${chalk.underline(componentName)} component`);
+  fs.copySync(component.sourcePath, target, { overwrite: false, errorOnExist: true });
+  logger.success(`Successfully installed the ${chalk.underline(component.name)} component`);
+  return { status: "copied", name: component.name };
 }

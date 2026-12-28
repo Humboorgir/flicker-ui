@@ -16,8 +16,7 @@ export default async function askForPreferredPackageManager() {
   });
 
   if (!selectedOption) {
-    logger.error("No option was specified");
-    process.exit();
+    throw new Error("No package manager was selected.");
   }
   saveConfig({ preferredPackageManager: selectedOption });
   logger.success(`Set ${selectedOption} as your preferred package manager.`);
