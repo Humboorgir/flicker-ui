@@ -1,8 +1,8 @@
 import { Command } from "commander";
 
-import handleAddCommand from "../lib/addCommand/handleAddCommand";
-import handleAddHook from "../lib/addCommand/handleAddHook";
-import addUtil from "../lib/addCommand/handleAddUtil";
+import addComponent from "../lib/addCommand/addComponent";
+import addHook from "../lib/addCommand/addHook";
+import addUtil from "../lib/addCommand/addUtil";
 
 const addCommand = new Command("add")
   .description("Adds the specified component to your project")
@@ -17,10 +17,10 @@ type Options = { component: boolean; hook: boolean; util: boolean };
 async function handleAdd(name: string, options: Options) {
   const { component: isComponent, hook: isHook, util: isUtil } = options;
 
-  if (isComponent) return handleAddCommand(name);
-  else if (isHook) return handleAddHook(name);
+  if (isComponent) return addComponent(name);
+  else if (isHook) return addHook(name);
   else if (isUtil) return addUtil(name);
-  else return handleAddCommand(name);
+  else return addComponent(name);
 }
 
 export default addCommand;

@@ -16,12 +16,17 @@ const sourceFolderByType = {
   util: "utils",
 } as const;
 
+/** 
+  Finds the registry (a.k.a where the source for a specific component/hook/util is stored)
+  inside the package installation folder and returns relevant information.
+  */
 export default function findRegistryItem(type: RegistryItemType, name: string): RegistryItem | null {
   const sourceDirectory = path.join(getPackageRoot(), sourceFolderByType[type]);
   if (!existsSync(sourceDirectory)) return null;
 
   const requestedName = stripFileExtension(name).toLowerCase();
-  const match = readdirSync(sourceDirectory, { withFileTypes: true }).find((entry) => {
+  const files = readdirSync(sourceDirectory, { withFileTypes: true });
+  const match = files.find((entry) => {
     if (type === "component") return entry.isDirectory() && entry.name.toLowerCase() === requestedName;
 
     return entry.isFile() && stripFileExtension(entry.name).toLowerCase() === requestedName;

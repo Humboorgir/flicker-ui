@@ -53,7 +53,7 @@ test("should detect component dependencies", () => {
   `;
 
   const result = parseCodeDependencies(code);
-  expect(result.componentDependencies).toEqual(["button", "Dialog", "card"]);
+  expect(result.componentDependencies).toEqual(["button", "dialog", "card"]);
 });
 
 test("should ignore relative imports", () => {
@@ -159,6 +159,88 @@ test("should ignore non-component ui imports", () => {
     npmDependencies: [],
     hookDependencies: [],
     utilDependencies: ["api-client"],
+    componentDependencies: [],
+  });
+});
+
+test("should detect default, namespace, and type-only imports", () => {
+  const code = `
+    import React, { useState as useStateHook } from "react";
+    import * as motion from "framer-motion";
+    import type { ButtonProps } from "@/components/ui/button/button";
+    import type { AuthState } from "@/hooks/useAuth.ts";
+  `;
+
+  expect(parseCodeDependencies(code)).toEqual({
+    npmDependencies: ["react", "framer-motion"],
+    hookDependencies: ["useAuth"],
+    utilDependencies: [],
+    componentDependencies: ["button"],
+  });
+});
+
+test("should detect side-effect imports and star re-exports", () => {
+  const code = `
+    import "polyfill";
+    import "polyfill";
+    export * from "@scope/package/subpath";
+    export { default } from "@/components/ui/dialog/dialog";
+  `;
+
+  expect(parseCodeDependencies(code)).toEqual({
+    npmDependencies: ["polyfill", "@scope/package"],
+    hookDependencies: [],
+    utilDependencies: [],
+    componentDependencies: ["dialog"],
+  });
+});
+
+test("should detect dynamic imports with static module paths", () => {
+  const code = `
+    const loadDialog = () => import("@/components/ui/dialog");
+    const loadMotion = () => import("framer-motion/animate");
+  `;
+
+  expect(parseCodeDependencies(code)).toEqual({
+    npmDependencies: ["framer-motion"],
+    hookDependencies: [],
+    utilDependencies: [],
+    componentDependencies: ["dialog"],
+  });
+});
+
+test("should ignore imports written in comments or ordinary strings", () => {
+  const code = `
+    // import { Fake } from "comment-package";
+    /*
+      export { Fake } from "@/components/ui/fake";
+    */
+    const example = "import { Fake } from 'string-package';";
+    import { Button } from "@/components/ui/button";
+  `;
+
+  expect(parseCodeDependencies(code)).toEqual({
+    npmDependencies: [],
+    hookDependencies: [],
+    utilDependencies: [],
+    componentDependencies: ["button"],
+  });
+});
+
+test("should preserve dots in module names when removing known source extensions", () => {
+  const code = `
+    import { formatDate } from "@/lib/date.utils";
+    import { parseDate } from "@/lib/date.utils.ts";
+  `;
+
+  expect(parseCodeDependencies(code).utilDependencies).toEqual(["date.utils"]);
+});
+
+test("should return empty dependency lists when the code has no imports", () => {
+  expect(parseCodeDependencies("const answer = 42;")).toEqual({
+    npmDependencies: [],
+    hookDependencies: [],
+    utilDependencies: [],
     componentDependencies: [],
   });
 });

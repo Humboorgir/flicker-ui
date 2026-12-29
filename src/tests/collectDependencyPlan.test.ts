@@ -6,26 +6,22 @@ function sorted(names: string[]) {
   return [...names].sort();
 }
 
-test("plans installable dependencies of a component", () => {
+test("plans direct installable dependencies of a component", () => {
   const plan = collectDependencyPlan("dropdown", "component");
 
   expect(plan.componentDependencies).toEqual(["button"]);
   expect(plan.hookDependencies).toEqual(["useClickOutside"]);
   expect(plan.utilDependencies).toEqual(["utils"]);
-  expect(sorted(plan.npmDependencies)).toEqual(
-    sorted(["class-variance-authority", "clsx", "framer-motion", "next", "react", "tailwind-merge"])
-  );
+  expect(sorted(plan.npmDependencies)).toEqual(sorted(["class-variance-authority", "framer-motion", "react"]));
 });
 
-test("includes the hook and packages a nested component needs", () => {
+test("leaves nested component dependencies for that component's install workflow", () => {
   const plan = collectDependencyPlan("tabs", "component");
 
   expect(plan.componentDependencies).toEqual(["button"]);
   expect(plan.hookDependencies).toEqual(["usePrevious"]);
   expect(plan.utilDependencies).toEqual(["utils"]);
-  expect(sorted(plan.npmDependencies)).toEqual(
-    sorted(["class-variance-authority", "clsx", "framer-motion", "next", "react", "tailwind-merge"])
-  );
+  expect(sorted(plan.npmDependencies)).toEqual(sorted(["framer-motion", "react"]));
 });
 
 test("leaves loose component files out of the plan", () => {
@@ -38,9 +34,7 @@ test("leaves loose component files out of the plan", () => {
   expect(modal.componentDependencies).toEqual([]);
   expect(modal.hookDependencies).toEqual([]);
   expect(modal.utilDependencies).toEqual(["utils"]);
-  expect(sorted(modal.npmDependencies)).toEqual(
-    sorted(["clsx", "framer-motion", "tailwind-merge"])
-  );
+  expect(modal.npmDependencies).toEqual(["framer-motion"]);
 });
 
 test("does not list the requested item as its own dependency", () => {

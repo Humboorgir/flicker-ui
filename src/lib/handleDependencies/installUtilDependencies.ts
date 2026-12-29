@@ -1,17 +1,16 @@
 import chalk from "chalk";
-import logger from "../logger";
 import addUtil from "../addCommand/addUtil";
 import askToInstallDependencies from "./askToInstallDependencies";
+import { hasDependencyBeenInstalled } from "./dependencyInstallState";
 
 export default async function installUtilDependencies(utilNames: string[]) {
-  if (!utilNames.length) return;
+  const pendingUtils = utilNames.filter((name) => !hasDependencyBeenInstalled(name, "util"));
+  if (!pendingUtils.length) return;
 
   const confirmed = await askToInstallDependencies(
-    `Utilities "${chalk.underline(utilNames.join(", "))}" found to be used. Add them to the project?`,
+    `Utilities "${chalk.underline(pendingUtils.join(", "))}" found to be used. Add them to the project?`
   );
   if (!confirmed) return;
 
-  for (const utilName of utilNames) {
-    await addUtil(utilName);
-  }
+  for (const utilName of pendingUtils) await addUtil(utilName);
 }

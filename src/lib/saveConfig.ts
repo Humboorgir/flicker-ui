@@ -12,6 +12,10 @@ export type Config = RequireAtLeastOne<{
   hooksFolderPath: string;
   utilsFolderPath: string;
   preferredPackageManager: "npm" | "bun" | "yarn" | "pnpm";
+  version: number;
+  components: string[];
+  hooks: string[];
+  utils: string[];
 }>;
 
 function saveConfig(specifiedConfig: Config) {
@@ -28,7 +32,15 @@ function saveConfig(specifiedConfig: Config) {
     ? JSON.parse(readFileSync("flicker-config.json", { encoding: "utf-8" }))
     : null;
 
-  const configToBeSaved = currentConfig ? { ...currentConfig, ...specifiedConfig } : specifiedConfig;
+  const configValues = { ...currentConfig, ...specifiedConfig };
+  const { version, components, hooks, utils, ...projectSettings } = configValues;
+  const configToBeSaved = {
+    ...projectSettings,
+    version: version ?? 1,
+    components: components ?? [],
+    hooks: hooks ?? [],
+    utils: utils ?? [],
+  };
 
   const configToBeSavedString = JSON.stringify(configToBeSaved);
 
