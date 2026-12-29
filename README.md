@@ -10,6 +10,14 @@ npx @latest flicker-ui init
 The above command creates a config file at the project root.
 Afterwards, you will be able to edit the config file if needed and the CLI would work accordingly.
 
+### Registry item structure
+
+Each component / hook / utility is called a "Registry Item".
+Components, hooks, and utilities can each be stored as a single `.ts`, `.tsx`,
+`.js`, or `.jsx` file, or as a directory containing multiple source files.
+Directories are copied as a unit, and their source files are all checked for
+dependencies.
+
 To get a list of available commands, use:
 ```
 npx @latest flicker-ui --help

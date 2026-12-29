@@ -3,7 +3,7 @@ import path from "node:path";
 import chalk from "chalk";
 import logger from "../logger";
 import getConfig from "../getConfig";
-import findRegistryItem from "../findRegistryItem";
+import findRegistryItem, { getRegistryItemTargetName } from "../findRegistryItem";
 import type { RegistryItem } from "../findRegistryItem";
 import askForHooksFolderPath from "../initCommand/askForHooksFolderPath";
 import handleDependencies from "../handleDependencies";
@@ -41,7 +41,7 @@ async function copyHookFile(hook: RegistryItem): Promise<CopyResult> {
     return { status: "failed" };
   }
 
-  const target = path.join(hooksFolderPath, path.basename(hook.sourcePath));
+  const target = path.join(hooksFolderPath, getRegistryItemTargetName(hook));
   if (fs.existsSync(target)) {
     logger.alert(`Hook ${chalk.underline(hook.name)} already exists. Skipping copy.`);
     return { status: "skipped", name: hook.name };

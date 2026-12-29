@@ -4,7 +4,7 @@ import chalk from "chalk";
 import logger from "../logger";
 import getConfig from "../getConfig";
 import getPackageRoot from "../getPackageRoot";
-import findRegistryItem from "../findRegistryItem";
+import findRegistryItem, { getRegistryItemTargetName } from "../findRegistryItem";
 import type { RegistryItem } from "../findRegistryItem";
 import askForUtilsFolderPath from "../initCommand/askForUtilsFolderPath";
 import handleDependencies from "../handleDependencies";
@@ -48,7 +48,7 @@ async function copyUtilityFile(util: RegistryItem): Promise<CopyResult> {
     return { status: "failed" };
   }
 
-  const target = path.join(utilsFolderPath, path.basename(util.sourcePath));
+  const target = path.join(utilsFolderPath, getRegistryItemTargetName(util));
   if (fs.existsSync(target)) {
     logger.alert(`Utility ${chalk.underline(util.name)} already exists. Skipping copy.`);
     return { status: "skipped", name: util.name };

@@ -1,7 +1,7 @@
 import { motion, cubicBezier, AnimatePresence } from "framer-motion";
 
 import { cn } from "@/lib/utils";
-import FocusLock from "../focus-lock";
+import FocusLock from "@/components/ui/focus-lock";
 
 type ModalProps = {
   /**

@@ -1,13 +1,13 @@
 // @ts-ignore
 import { expect, test } from "bun:test";
-import collectDependencyPlan from "../lib/handleDependencies/collectDependencyPlan";
+import parseDependencies from "../lib/handleDependencies/parseDependencies";
 
 function sorted(names: string[]) {
   return [...names].sort();
 }
 
-test("plans direct installable dependencies of a component", () => {
-  const plan = collectDependencyPlan("dropdown", "component");
+test("returns direct installable dependencies of a component", () => {
+  const plan = parseDependencies("dropdown", "component");
 
   expect(plan.componentDependencies).toEqual(["button"]);
   expect(plan.hookDependencies).toEqual(["useClickOutside"]);
@@ -15,8 +15,8 @@ test("plans direct installable dependencies of a component", () => {
   expect(sorted(plan.npmDependencies)).toEqual(sorted(["class-variance-authority", "framer-motion", "react"]));
 });
 
-test("leaves nested component dependencies for that component's install workflow", () => {
-  const plan = collectDependencyPlan("tabs", "component");
+test("leaves nested dependencies for that component's install workflow", () => {
+  const plan = parseDependencies("tabs", "component");
 
   expect(plan.componentDependencies).toEqual(["button"]);
   expect(plan.hookDependencies).toEqual(["usePrevious"]);
@@ -24,21 +24,20 @@ test("leaves nested component dependencies for that component's install workflow
   expect(sorted(plan.npmDependencies)).toEqual(sorted(["framer-motion", "react"]));
 });
 
-test("leaves loose component files out of the plan", () => {
-  const drawer = collectDependencyPlan("drawer", "component");
-  const modal = collectDependencyPlan("modal", "component");
+test("includes file-based components and ignores unsupported loose files", () => {
+  const drawer = parseDependencies("drawer", "component");
+  const modal = parseDependencies("modal", "component");
 
-  expect(drawer.componentDependencies).toEqual(["button"]);
+  expect(sorted(drawer.componentDependencies)).toEqual(sorted(["button", "client-only-portal"]));
   expect(drawer.utilDependencies).toEqual(["utils"]);
-  expect(drawer.componentDependencies).not.toContain("client-only-portal");
-  expect(modal.componentDependencies).toEqual([]);
+  expect(modal.componentDependencies).toEqual(["focus-lock"]);
   expect(modal.hookDependencies).toEqual([]);
   expect(modal.utilDependencies).toEqual(["utils"]);
   expect(modal.npmDependencies).toEqual(["framer-motion"]);
 });
 
 test("does not list the requested item as its own dependency", () => {
-  const plan = collectDependencyPlan("useClickOutside", "hook");
+  const plan = parseDependencies("useClickOutside", "hook");
 
   expect(plan.componentDependencies).toEqual([]);
   expect(plan.hookDependencies).toEqual([]);
@@ -46,8 +45,8 @@ test("does not list the requested item as its own dependency", () => {
   expect(plan.npmDependencies).toEqual(["react"]);
 });
 
-test("plans the shipped utility and its package dependencies", () => {
-  const plan = collectDependencyPlan("utils", "util");
+test("returns the shipped utility's package dependencies", () => {
+  const plan = parseDependencies("utils", "util");
 
   expect(plan.utilDependencies).toEqual([]);
   expect(sorted(plan.npmDependencies)).toEqual(["clsx", "tailwind-merge"]);

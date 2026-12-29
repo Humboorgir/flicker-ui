@@ -3,7 +3,7 @@ import path from "node:path";
 import chalk from "chalk";
 import logger from "../logger";
 import getConfig from "../getConfig";
-import findRegistryItem from "../findRegistryItem";
+import findRegistryItem, { getRegistryItemTargetName } from "../findRegistryItem";
 import handleDependencies from "../handleDependencies";
 import {
   hasItemBeenInstalled,
@@ -38,7 +38,7 @@ function copyComponentFiles(component: RegistryItem): CopyResult {
     return { status: "failed" };
   }
 
-  const target = path.join(componentsFolderPath, component.name);
+  const target = path.join(componentsFolderPath, getRegistryItemTargetName(component));
   if (fs.existsSync(target)) {
     logger.alert(`Component ${chalk.underline(component.name)} already exists. Skipping copy.`);
     return { status: "skipped", name: component.name };
