@@ -6,8 +6,8 @@ import getConfig from "../getConfig";
 import findRegistryItem from "../findRegistryItem";
 import handleDependencies from "../handleDependencies";
 import {
-  hasDependencyBeenInstalled,
-  markDependencyAsInstalled,
+  hasItemBeenInstalled,
+  markItemAsInstalled,
 } from "../handleDependencies/dependencyInstallState";
 import type { RegistryItem } from "../findRegistryItem";
 import type { CopyResult } from "../../types";
@@ -18,7 +18,7 @@ export default async function addComponent(componentName: string): Promise<void>
     logger.error("Invalid component name, to get a list of valid components use the 'list' command");
     return;
   }
-  if (hasDependencyBeenInstalled(component.name, "component")) {
+  if (hasItemBeenInstalled(component.name, "component")) {
     logger.alert(`Component ${chalk.underline(component.name)} is already installed. Skipping.`);
     return;
   }
@@ -26,7 +26,7 @@ export default async function addComponent(componentName: string): Promise<void>
   const result = copyComponentFiles(component);
   if (result.status === "failed") return;
 
-  markDependencyAsInstalled(component.name, "component");
+  markItemAsInstalled(component.name, "component");
   await handleDependencies(component.name, "component");
 }
 

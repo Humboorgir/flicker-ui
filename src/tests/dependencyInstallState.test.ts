@@ -4,8 +4,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  hasDependencyBeenInstalled,
-  markDependencyAsInstalled,
+  hasItemBeenInstalled,
+  markItemAsInstalled,
 } from "../lib/handleDependencies/dependencyInstallState";
 
 test("records installed items in Flicker UI config without replacing project settings", () => {
@@ -24,14 +24,14 @@ test("records installed items in Flicker UI config without replacing project set
     );
     process.chdir(temporaryDirectory);
 
-    expect(hasDependencyBeenInstalled("button", "component")).toBe(false);
+    expect(hasItemBeenInstalled("button", "component")).toBe(false);
 
-    markDependencyAsInstalled("Button", "component");
-    markDependencyAsInstalled("button", "component");
-    markDependencyAsInstalled("useClickOutside", "hook");
-    markDependencyAsInstalled("utils", "util");
+    markItemAsInstalled("Button", "component");
+    markItemAsInstalled("button", "component");
+    markItemAsInstalled("useClickOutside", "hook");
+    markItemAsInstalled("utils", "util");
 
-    expect(hasDependencyBeenInstalled("button", "component")).toBe(true);
+    expect(hasItemBeenInstalled("button", "component")).toBe(true);
 
     const config = JSON.parse(readFileSync(configPath, "utf-8"));
     expect(config).toEqual({

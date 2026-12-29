@@ -8,7 +8,7 @@ import findRegistryItem from "../findRegistryItem";
 import type { RegistryItem } from "../findRegistryItem";
 import askForUtilsFolderPath from "../initCommand/askForUtilsFolderPath";
 import handleDependencies from "../handleDependencies";
-import { hasDependencyBeenInstalled, markDependencyAsInstalled } from "../handleDependencies/dependencyInstallState";
+import { hasItemBeenInstalled, markItemAsInstalled } from "../handleDependencies/dependencyInstallState";
 import type { CopyResult } from "../../types";
 
 export default async function addUtil(utilName: string): Promise<void> {
@@ -17,7 +17,7 @@ export default async function addUtil(utilName: string): Promise<void> {
     logger.error("Invalid utility name, to get a list of valid utilities use the 'list' command");
     return;
   }
-  if (hasDependencyBeenInstalled(util.name, "util")) {
+  if (hasItemBeenInstalled(util.name, "util")) {
     logger.alert(`Utility ${chalk.underline(util.name)} is already installed. Skipping.`);
     return;
   }
@@ -25,7 +25,7 @@ export default async function addUtil(utilName: string): Promise<void> {
   const result = await copyUtilityFile(util);
   if (result.status === "failed") return;
 
-  markDependencyAsInstalled(result.name, "util");
+  markItemAsInstalled(result.name, "util");
   await handleDependencies(result.name, "util");
 }
 

@@ -1,10 +1,10 @@
 import chalk from "chalk";
 import addHook from "../addCommand/addHook";
 import askToInstallDependencies from "./askToInstallDependencies";
-import { hasDependencyBeenInstalled } from "./dependencyInstallState";
+import { hasItemBeenInstalled } from "./dependencyInstallState";
 
 export default async function installHookDependencies(hookNames: string[]) {
-  const pendingHooks = hookNames.filter((name) => !hasDependencyBeenInstalled(name, "hook"));
+  const pendingHooks = hookNames.filter((name) => !hasItemBeenInstalled(name, "hook"));
   if (!pendingHooks.length) return;
 
   const confirmed = await askToInstallDependencies(

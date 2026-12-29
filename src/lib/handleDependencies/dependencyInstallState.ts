@@ -10,12 +10,12 @@ const installedItemCategoryByType: Record<RegistryItemType, InstalledItemCategor
   util: "utils",
 };
 
-export function hasDependencyBeenInstalled(name: string, type: RegistryItemType) {
+export function hasItemBeenInstalled(name: string, type: RegistryItemType) {
   const installedNames = getInstalledItemNames(type);
   return installedNames.some((installedName) => installedName.toLowerCase() === name.toLowerCase());
 }
 
-export function markDependencyAsInstalled(name: string, type: RegistryItemType) {
+export function markItemAsInstalled(name: string, type: RegistryItemType) {
   const installedNames = getInstalledItemNames(type);
   const alreadyInstalled = installedNames.some(
     (installedName) => installedName.toLowerCase() === name.toLowerCase(),

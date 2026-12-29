@@ -7,7 +7,7 @@ import findRegistryItem from "../findRegistryItem";
 import type { RegistryItem } from "../findRegistryItem";
 import askForHooksFolderPath from "../initCommand/askForHooksFolderPath";
 import handleDependencies from "../handleDependencies";
-import { hasDependencyBeenInstalled, markDependencyAsInstalled } from "../handleDependencies/dependencyInstallState";
+import { hasItemBeenInstalled, markItemAsInstalled } from "../handleDependencies/dependencyInstallState";
 import type { CopyResult } from "../../types";
 
 export default async function addHook(hookName: string): Promise<void> {
@@ -16,7 +16,7 @@ export default async function addHook(hookName: string): Promise<void> {
     logger.error("Invalid hook name, to get a list of valid hooks use the 'list' command");
     return;
   }
-  if (hasDependencyBeenInstalled(hook.name, "hook")) {
+  if (hasItemBeenInstalled(hook.name, "hook")) {
     logger.alert(`Hook ${chalk.underline(hook.name)} is already installed. Skipping.`);
     return;
   }
@@ -24,7 +24,7 @@ export default async function addHook(hookName: string): Promise<void> {
   const result = await copyHookFile(hook);
   if (result.status === "failed") return;
 
-  markDependencyAsInstalled(result.name, "hook");
+  markItemAsInstalled(result.name, "hook");
   await handleDependencies(result.name, "hook");
 }
 

@@ -1,11 +1,11 @@
 import chalk from "chalk";
 import addComponent from "../addCommand/addComponent";
 import askToInstallDependencies from "./askToInstallDependencies";
-import { hasDependencyBeenInstalled } from "./dependencyInstallState";
+import { hasItemBeenInstalled } from "./dependencyInstallState";
 
 export default async function installComponentDependencies(componentNames: string[]) {
   const pendingComponents = componentNames.filter(
-    (name) => !hasDependencyBeenInstalled(name, "component")
+    (name) => !hasItemBeenInstalled(name, "component")
   );
   if (!pendingComponents.length) return;
 
